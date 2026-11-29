@@ -1,0 +1,7 @@
+node_modules/
+dist/
+target/
+.vite/
+*.local
+.DS_Store
+src-tauri/gen/schemas/

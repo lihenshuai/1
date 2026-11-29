@@ -1,0 +1,354 @@
+/* ============================================================
+   Phase 6 · 收藏 / 歌单 相关增量样式
+   沿用 theme.css 的 CSS 变量，深浅主题自动适配
+   ============================================================ */
+
+/* ---------- 收藏按钮 ---------- */
+.fav-btn {
+  transition: color 0.18s, transform 0.18s;
+}
+.fav-btn:hover {
+  color: #fb7185;
+  transform: scale(1.08);
+}
+.fav-btn.is-fav {
+  color: #fb7185;
+}
+.pb-fav {
+  margin-right: 2px;
+}
+
+/* ---------- 加入歌单下拉 ---------- */
+.pl-add {
+  position: relative;
+}
+.pl-add__menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  width: 200px;
+  padding: 7px;
+  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  animation: plMenuIn 0.16s var(--ease) both;
+}
+@keyframes plMenuIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+.pl-add__head {
+  padding: 4px 8px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.pl-add__list {
+  max-height: 190px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pl-add__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+.pl-add__item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.pl-add__item span {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-add__check {
+  color: var(--accent);
+}
+.pl-add__empty {
+  padding: 10px 8px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.pl-add__new {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px;
+  border-radius: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+}
+.pl-add__new:hover {
+  background: var(--accent-soft);
+}
+.pl-add__create {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+}
+.pl-add__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11.5px;
+  outline: none;
+}
+.pl-add__input:focus {
+  border-color: var(--accent);
+}
+.pl-add__create-btn {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 0;
+}
+
+/* ---------- 动作为 5 个按钮，加宽操作列 ---------- */
+.track-row {
+  grid-template-columns: 44px minmax(0, 1fr) 80px 90px 132px;
+}
+.song-row {
+  grid-template-columns: 36px minmax(0, 1fr) 56px 152px 148px;
+}
+@media (max-width: 920px) {
+  .track-row {
+    grid-template-columns: 40px minmax(0, 1fr) 70px 80px 132px;
+  }
+  .song-row {
+    grid-template-columns: 32px minmax(0, 1fr) 48px 116px 148px;
+  }
+}
+
+/* ---------- 歌曲引用列表（收藏 / 歌单详情） ---------- */
+.ref-list {
+  display: flex;
+  flex-direction: column;
+}
+.ref-row {
+  display: grid;
+  grid-template-columns: 40px 42px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.ref-row:last-child {
+  border-bottom: 0;
+}
+.ref-row:hover {
+  background: var(--surface);
+}
+.ref-row.is-current {
+  background: var(--accent-soft);
+}
+.ref-row__index {
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ref-row__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ref-row__meta strong,
+.ref-row__meta small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ref-row__meta strong {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+}
+.ref-row__meta small {
+  font-size: 11px;
+  color: var(--text-2);
+}
+.ref-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ---------- 歌单总览 ---------- */
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 20px;
+}
+.pl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pl-card__cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--gradient);
+  color: rgba(255, 255, 255, 0.92);
+  border: 0;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.pl-card__cover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.pl-card__play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: #111;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.pl-card:hover .pl-card__play {
+  opacity: 1;
+  transform: none;
+}
+.pl-card__name {
+  padding: 2px 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-card__name:hover {
+  color: var(--accent);
+}
+.pl-card__count {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+/* ---------- 歌单详情 ---------- */
+.pl-detail__bar {
+  margin-bottom: 14px;
+}
+.pl-detail__title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.pl-detail__cover {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--gradient);
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow);
+}
+.pl-detail__rename {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.pl-detail__input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 800;
+  outline: none;
+  min-width: 200px;
+}
+.pl-detail__input:focus {
+  border-color: var(--accent);
+}
+.pl-danger {
+  color: #f87171;
+}
+.pl-danger:hover {
+  background: rgba(248, 113, 113, 0.12);
+}
+.pl-new-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pl-new-inline .pl-detail__input {
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 180px;
+}
+.text-btn {
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  margin-left: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* 正在播放页标题行 */
+.np-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.np-title-row h1 {
+  margin: 0;
+}

@@ -1,0 +1,24 @@
+[package]
+name = "cadence-player"
+version = "0.1.0"
+description = "Cadence - a local-first personal music player"
+authors = ["you"]
+edition = "2021"
+rust-version = "1.90"
+
+[lib]
+name = "cadence_player_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# protocol-asset: tauri.conf.json 启用了 app.security.assetProtocol（Blob 方案的兜底通道）
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 下载落盘：前端 fetch 媒体字节后以 base64 通过 IPC 传入，Rust 只负责解码写文件，
+# 这样不必引入 reqwest / 证书链，也能复用前端统一的进度与超时逻辑。
+base64 = "0.22"

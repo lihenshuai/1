@@ -1,0 +1,99 @@
+name: 打包 Windows 便携版
+
+# 触发：推送到 main 分支，或手动在 Actions 页面点 Run workflow
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-portable:
+    runs-on: windows-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装 Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 缓存 Node 依赖
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('**/package-lock.json') }}
+
+      - name: 缓存 Rust 依赖
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: 安装前端依赖
+        run: npm install
+
+      # 先编译出 release 二进制（便携版的核心），NSIS 安装包作为附带产物
+      - name: 编译 Tauri（NSIS）
+        run: npx tauri build --bundles nsis
+
+      - name: 组装便携版目录
+        shell: pwsh
+        run: |
+          $src = "src-tauri/target/release"
+          $dst = "portable/Cadence"
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          # 主程序
+          Copy-Item "$src/cadence-player.exe" $dst -Force
+          # 运行时依赖 dll
+          Get-ChildItem "$src" -Filter "*.dll" | Copy-Item -Destination $dst -Force
+          # 外部资源目录（若存在）
+          if (Test-Path "$src/resources") {
+            Copy-Item "$src/resources" -Destination $dst -Recurse -Force
+          }
+          # 便携版说明
+          @"
+          Cadence 便携版（Windows x64）
+
+          使用方法：
+          1. 解压到任意目录
+          2. 双击 cadence-player.exe 运行
+          3. 删除整个目录即为卸载，不写注册表
+
+          运行前提：
+          系统需有 WebView2 Runtime（Win11 已自带；Win10 请安装 Evergreen Runtime）。
+
+          说明：
+          本体是本地优先播放器，不含在线音源；安装插件后才解锁全网搜索/榜单/下载/在线歌词。
+          "@ | Set-Content -Path "$dst/使用说明.txt" -Encoding UTF8
+          Write-Host "便携版目录已组装："
+          Get-ChildItem $dst | Select-Object Name, Length
+
+      - name: 压缩便携版
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "portable/Cadence" -DestinationPath "Cadence-Windows-便携版.zip" -Force
+          Get-Item "Cadence-Windows-便携版.zip" | Select-Object Name, Length
+
+      - name: 上传便携版
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cadence-Windows-便携版
+          path: Cadence-Windows-便携版.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 上传安装包（附带）
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Cadence-Windows-安装包
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: warn
+          retention-days: 30
